@@ -110,7 +110,10 @@ export async function updateOrderStatus(
     const check = canAdminTransitionOrder(order.orderStatus, input.status, order.paymentStatus);
     if (!check.ok) throw fail('failed-precondition', check.reason);
     if (input.status === 'delivered' && order.deliveryBatchId) {
-      throw fail('failed-precondition', 'This order belongs to a delivery batch. Mark the batch delivered instead.');
+      throw fail(
+        'failed-precondition',
+        'This order belongs to a delivery batch. Mark the batch delivered instead.',
+      );
     }
     const cancelling = input.status === 'cancelled';
     if (cancelling && order.paymentStatus === 'paid' && !input.reason) {
@@ -177,7 +180,12 @@ export async function recordRefund(
       requiresRefund: false,
       ...(restock ? { 'reservation.state': 'released' } : {}),
       deliveryBatchId: order.orderStatus === 'delivered' ? order.deliveryBatchId : null,
-      refund: { reference: input.reference, reason: input.reason, refundedAt: at, refundedBy: ctx.uid },
+      refund: {
+        reference: input.reference,
+        reason: input.reason,
+        refundedAt: at,
+        refundedBy: ctx.uid,
+      },
       ...(order.orderStatus !== 'delivered'
         ? { statusHistory: FieldValue.arrayUnion({ status: 'cancelled', at, by: ctx.uid }) }
         : {}),

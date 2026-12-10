@@ -2,7 +2,15 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { setMenuItemImage, removeMenuItemImage } from '../../functions/src/admin/menu';
 import { AppError } from '../../functions/src/shared/errors';
-import { RID, adminCtx, clearFirestore, itemRef, seedRestaurant, storageBucket, testApp } from '../helpers/emulator';
+import {
+  RID,
+  adminCtx,
+  clearFirestore,
+  itemRef,
+  seedRestaurant,
+  storageBucket,
+  testApp,
+} from '../helpers/emulator';
 
 const { app, db, close } = testApp();
 const bucket = storageBucket(app);
@@ -28,7 +36,11 @@ afterAll(close);
 describe('menu photographs', () => {
   it('uploads, replaces and removes the main image without broken references', async () => {
     const first = await stage('a1.png', await png());
-    await setMenuItemImage(db, bucket, ctx, { itemId: 'chicken-rice', stagingPath: first, slot: 'main' });
+    await setMenuItemImage(db, bucket, ctx, {
+      itemId: 'chicken-rice',
+      stagingPath: first,
+      slot: 'main',
+    });
     const img1 = (await itemRef(db, 'chicken-rice').get()).get('image');
     expect(img1.path).toMatch(new RegExp(`^restaurants/${RID}/menu/chicken-rice/main-.+\\.webp$`));
     const [exists1] = await bucket.file(img1.path).exists();
@@ -38,7 +50,11 @@ describe('menu photographs', () => {
     expect((await bucket.file(first).exists())[0]).toBe(false); // staging cleaned
 
     const second = await stage('a2.png', await png(1600, 1200));
-    await setMenuItemImage(db, bucket, ctx, { itemId: 'chicken-rice', stagingPath: second, slot: 'main' });
+    await setMenuItemImage(db, bucket, ctx, {
+      itemId: 'chicken-rice',
+      stagingPath: second,
+      slot: 'main',
+    });
     const img2 = (await itemRef(db, 'chicken-rice').get()).get('image');
     expect(img2.path).not.toBe(img1.path);
     expect((await bucket.file(img2.path).exists())[0]).toBe(true);
@@ -56,7 +72,11 @@ describe('menu photographs', () => {
   it('rejects files whose bytes are not an image, whatever the extension', async () => {
     const fake = await stage('evil.png', Buffer.from('<svg onload="alert(1)"></svg>'));
     await expect(
-      setMenuItemImage(db, bucket, ctx, { itemId: 'chicken-rice', stagingPath: fake, slot: 'main' }),
+      setMenuItemImage(db, bucket, ctx, {
+        itemId: 'chicken-rice',
+        stagingPath: fake,
+        slot: 'main',
+      }),
     ).rejects.toBeInstanceOf(AppError);
     expect((await itemRef(db, 'chicken-rice').get()).get('image')).toBeNull();
     expect((await bucket.file(fake).exists())[0]).toBe(false);
@@ -66,14 +86,22 @@ describe('menu photographs', () => {
     const other = `restaurants/${RID}/staging/someone-else/x.png`;
     await bucket.file(other).save(await png(), { contentType: 'image/png' });
     await expect(
-      setMenuItemImage(db, bucket, ctx, { itemId: 'chicken-rice', stagingPath: other, slot: 'main' }),
+      setMenuItemImage(db, bucket, ctx, {
+        itemId: 'chicken-rice',
+        stagingPath: other,
+        slot: 'main',
+      }),
     ).rejects.toMatchObject({ code: 'permission-denied' });
   });
 
   it('rejects tiny images', async () => {
     const tiny = await stage('tiny.png', await png(50, 50));
     await expect(
-      setMenuItemImage(db, bucket, ctx, { itemId: 'chicken-rice', stagingPath: tiny, slot: 'main' }),
+      setMenuItemImage(db, bucket, ctx, {
+        itemId: 'chicken-rice',
+        stagingPath: tiny,
+        slot: 'main',
+      }),
     ).rejects.toMatchObject({ code: 'invalid-argument' });
   });
 });

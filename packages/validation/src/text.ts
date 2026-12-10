@@ -16,11 +16,7 @@ export const line = (max: number, min = 0) =>
     .pipe(z.string().min(min).max(max));
 
 /** Multi-line trimmed text with bounded length. */
-export const paragraph = (max: number) =>
-  z
-    .string()
-    .transform(cleanText)
-    .pipe(z.string().max(max));
+export const paragraph = (max: number) => z.string().transform(cleanText).pipe(z.string().max(max));
 
 /** Firestore document ID safe for path interpolation (no slashes, no "..", bounded). */
 export const docId = z

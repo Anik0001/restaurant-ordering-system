@@ -28,9 +28,7 @@ export async function expireStaleOrders(
   const results: Record<string, string> = {};
   for (const doc of stale.docs) {
     const order = doc.data() as Order;
-    const record = order.paymentRecordId
-      ? await r.payments.doc(order.paymentRecordId).get()
-      : null;
+    const record = order.paymentRecordId ? await r.payments.doc(order.paymentRecordId).get() : null;
     const billId = record?.exists ? (record.get('gatewayBillId') as string) : null;
     try {
       if (billId && order.paymentGateway === gateway.id) {

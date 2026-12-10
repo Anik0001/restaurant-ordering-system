@@ -13,7 +13,13 @@ const epochMs = z.number().int().min(1_600_000_000_000).max(4_102_444_800_000);
 const quantity = z.number().int().min(0).max(100_000);
 const reason = line(200, 3);
 const orderedIds = z.array(docId).min(1).max(500);
-const stagingPath = z.string().min(10).max(300).regex(/^restaurants\/[A-Za-z0-9_-]+\/staging\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(webp|jpe?g|png)$/);
+const stagingPath = z
+  .string()
+  .min(10)
+  .max(300)
+  .regex(
+    /^restaurants\/[A-Za-z0-9_-]+\/staging\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(webp|jpe?g|png)$/,
+  );
 
 export const menuItemFieldsSchema = z.object({
   name: line(80, 2),
@@ -40,7 +46,13 @@ export const buildingFieldsSchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .pipe(z.string().min(1).max(12).regex(/^[A-Z0-9-]+$/, 'Letters, digits and dashes only')),
+    .pipe(
+      z
+        .string()
+        .min(1)
+        .max(12)
+        .regex(/^[A-Z0-9-]+$/, 'Letters, digits and dashes only'),
+    ),
   active: z.boolean().default(true),
 });
 
@@ -85,11 +97,18 @@ export const settingsFieldsSchema = z.object({
  */
 export const adminActionSchemas = {
   'menu.create': menuItemFieldsSchema,
-  'menu.update': z.object({ itemId: docId, fields: menuItemFieldsSchema.omit({ availableQuantity: true }).partial() }),
+  'menu.update': z.object({
+    itemId: docId,
+    fields: menuItemFieldsSchema.omit({ availableQuantity: true }).partial(),
+  }),
   'menu.archive': z.object({ itemId: docId }),
   'menu.restore': z.object({ itemId: docId }),
   'menu.reorder': z.object({ orderedIds }),
-  'menu.setImage': z.object({ itemId: docId, stagingPath, slot: z.enum(['main', 'additional']).default('main') }),
+  'menu.setImage': z.object({
+    itemId: docId,
+    stagingPath,
+    slot: z.enum(['main', 'additional']).default('main'),
+  }),
   'menu.removeImage': z.object({ itemId: docId, path: z.string().min(1).max(300) }),
 
   'inventory.adjust': z
@@ -216,5 +235,9 @@ export type AdminActionOutput<A extends AdminActionName> = A extends keyof Admin
 export const adminRequestSchema = z.object({
   action: z.string().min(1).max(64),
   payload: z.unknown(),
-  requestId: z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/),
+  requestId: z
+    .string()
+    .min(8)
+    .max(64)
+    .regex(/^[A-Za-z0-9_-]+$/),
 });

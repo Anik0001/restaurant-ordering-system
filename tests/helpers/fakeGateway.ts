@@ -13,7 +13,10 @@ import { GatewayAuthError } from '../../functions/src/payments/gateways/types';
  */
 export class FakeGateway implements PaymentGateway {
   readonly id = 'mock' as const;
-  bills = new Map<string, { input: CreatePaymentInput; state: GatewayBillStatus['state']; amount: number }>();
+  bills = new Map<
+    string,
+    { input: CreatePaymentInput; state: GatewayBillStatus['state']; amount: number }
+  >();
   failCreate = false;
   cancelled: string[] = [];
   private seq = 0;

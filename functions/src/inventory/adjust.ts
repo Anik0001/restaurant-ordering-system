@@ -43,7 +43,10 @@ export async function adjustInventory(
     if (!snap.exists) throw fail('not-found', 'Menu item not found.');
     const stock = readStock(snap.data()!);
     if (!stock.trackInventory && (input.type === 'increase' || input.type === 'decrease')) {
-      throw fail('failed-precondition', 'Enable inventory tracking or set an exact quantity first.');
+      throw fail(
+        'failed-precondition',
+        'Enable inventory tracking or set an exact quantity first.',
+      );
     }
     const base = stock.trackInventory ? stock.availableQuantity : 0;
     const res = computeAdjustment(base, input.type, input.amount);

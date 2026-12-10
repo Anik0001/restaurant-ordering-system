@@ -89,7 +89,10 @@ export async function setCategoryArchived(
     if (!snap.exists) throw fail('not-found', 'Category not found.');
     const prev = snap.get('visibility') as string;
     if (archived === (prev === 'archived')) {
-      throw fail('failed-precondition', archived ? 'Already archived.' : 'Category is not archived.');
+      throw fail(
+        'failed-precondition',
+        archived ? 'Already archived.' : 'Category is not archived.',
+      );
     }
     const visibility = archived ? 'archived' : 'hidden';
     tx.update(ref, { visibility, active: false, updatedAt: FieldValue.serverTimestamp() });
@@ -217,7 +220,12 @@ export async function updateBuilding(
     if (Object.keys(next).length === 0) return;
     tx.update(ref, { ...next, updatedAt: FieldValue.serverTimestamp() });
     writeAudit(tx, r, ctx, {
-      action: 'active' in next ? (next['active'] ? 'building.activated' : 'building.deactivated') : 'building.updated',
+      action:
+        'active' in next
+          ? next['active']
+            ? 'building.activated'
+            : 'building.deactivated'
+          : 'building.updated',
       targetCollection: 'buildings',
       targetDocumentId: ref.id,
       previousValues: previous,

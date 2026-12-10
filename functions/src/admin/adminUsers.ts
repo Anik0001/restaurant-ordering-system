@@ -26,13 +26,19 @@ export async function createAdminUser(
       if (err.code === 'auth/email-already-exists') {
         throw fail('already-exists', 'An account with this email already exists.');
       }
-      if (err.code === 'auth/invalid-password' || err.code === 'auth/password-does-not-meet-requirements') {
+      if (
+        err.code === 'auth/invalid-password' ||
+        err.code === 'auth/password-does-not-meet-requirements'
+      ) {
         throw fail('invalid-argument', 'The temporary password does not meet the password policy.');
       }
       throw err;
     });
   try {
-    await authApi.setCustomUserClaims(user.uid, { restaurantId: ctx.restaurantId, role: input.role });
+    await authApi.setCustomUserClaims(user.uid, {
+      restaurantId: ctx.restaurantId,
+      role: input.role,
+    });
     const batch = store.batch();
     batch.create(r.adminUsers.doc(user.uid), {
       email: input.email,
@@ -76,12 +82,20 @@ export async function updateAdminUser(
     const role = input.role ?? prevRole;
     const active = input.active ?? prevActive;
     if (prevRole === 'owner' && (role !== 'owner' || !active)) {
-      const owners = await tx.get(r.adminUsers.where('role', '==', 'owner').where('active', '==', true));
-      if (owners.size <= 1) throw fail('failed-precondition', 'At least one active owner is required.');
+      const owners = await tx.get(
+        r.adminUsers.where('role', '==', 'owner').where('active', '==', true),
+      );
+      if (owners.size <= 1)
+        throw fail('failed-precondition', 'At least one active owner is required.');
     }
     tx.update(ref, { role, active, updatedAt: FieldValue.serverTimestamp() });
     writeAudit(tx, r, ctx, {
-      action: !active && prevActive ? 'admin_user.deactivated' : active && !prevActive ? 'admin_user.reactivated' : 'admin_user.role_changed',
+      action:
+        !active && prevActive
+          ? 'admin_user.deactivated'
+          : active && !prevActive
+            ? 'admin_user.reactivated'
+            : 'admin_user.role_changed',
       targetCollection: 'admin_users',
       targetDocumentId: input.adminId,
       previousValues: { role: prevRole, active: prevActive },
@@ -89,7 +103,10 @@ export async function updateAdminUser(
     });
     return { role, active };
   });
-  await authApi.setCustomUserClaims(input.adminId, { restaurantId: ctx.restaurantId, role: result.role });
+  await authApi.setCustomUserClaims(input.adminId, {
+    restaurantId: ctx.restaurantId,
+    role: result.role,
+  });
   await authApi.updateUser(input.adminId, { disabled: !result.active });
   // Invalidate existing sessions so the change applies immediately.
   await authApi.revokeRefreshTokens(input.adminId);

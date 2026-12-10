@@ -50,7 +50,9 @@ export async function handlePaymentNotification(
     throw err;
   }
 
-  const eventRef = store.collection('webhook_events').doc(sha256Hex(`${gateway.id}|${verified.eventId}`));
+  const eventRef = store
+    .collection('webhook_events')
+    .doc(sha256Hex(`${gateway.id}|${verified.eventId}`));
   const already = await store.runTransaction(async (tx) => {
     const snap = await tx.get(eventRef);
     if (snap.exists && snap.get('status') === 'processed') return true;

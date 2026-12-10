@@ -70,7 +70,8 @@ export async function releaseUnpaidOrder(
     tx.update(orderRef, {
       paymentStatus: 'failed',
       orderStatus: 'cancelled',
-      'reservation.state': order.reservation.state === 'reserved' ? 'released' : order.reservation.state,
+      'reservation.state':
+        order.reservation.state === 'reserved' ? 'released' : order.reservation.state,
       cancellationReason: reason,
       paymentUrl: null,
       statusHistory: historyEntry('cancelled', by),
@@ -197,7 +198,14 @@ export async function applyGatewayStatus(
     let orderStatus: Order['orderStatus'] = 'confirmed';
     let requiresRefund = false;
     if (order.reservation.state === 'reserved') {
-      const res = transitionReservation(tx, r, items, order.reservation.items, 'commit', orderRef.id);
+      const res = transitionReservation(
+        tx,
+        r,
+        items,
+        order.reservation.items,
+        'commit',
+        orderRef.id,
+      );
       if (!res.ok) return flag('reservation_inconsistent');
     } else {
       // Payment arrived after the reservation had already been released (expired/cancelled).

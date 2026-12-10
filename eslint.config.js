@@ -22,8 +22,14 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
       'no-console': ['warn', { allow: ['warn', 'error', 'info'] }],
+      // With `noUncheckedIndexedAccess`, `!` is used only immediately after an explicit
+      // existence check (snap.exists, array length, Map.has). Reviewed case by case.
+      '@typescript-eslint/no-non-null-assertion': 'off',
     },
   },
   {

@@ -1,6 +1,6 @@
 node_modules/
 dist/
-lib/
+functions/lib/
 coverage/
 .emulator-data/
 *.log
@@ -12,6 +12,7 @@ coverage/
 functions/.secret.local
 functions/.env.*
 !functions/.env.example
+!functions/.env.demo-restaurant
 service-account*.json
 playwright-report/
 test-results/
@@ -20,3 +21,5 @@ firestore-debug.log
 firebase-debug.log
 storage-debug.log
 ui-debug.log
+!apps/*/.env.development
+!apps/*/.env.emulator

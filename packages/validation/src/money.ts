@@ -19,7 +19,10 @@ export function formatMYR(sen: number): string {
 
 /** "10.5" | "10.50" | "RM 10" -> 1050 | 1050 | 1000. Returns null when invalid. */
 export function parseRinggitToSen(input: string): number | null {
-  const cleaned = input.trim().replace(/^RM\s*/i, '').replace(/,/g, '');
+  const cleaned = input
+    .trim()
+    .replace(/^RM\s*/i, '')
+    .replace(/,/g, '');
   const match = /^(\d{1,7})(?:\.(\d{1,2}))?$/.exec(cleaned);
   if (!match) return null;
   const ringgit = Number(match[1]);

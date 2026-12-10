@@ -6,7 +6,18 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, addDoc } from 'firebase/firestore';
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  collection,
+  getDocs,
+  query,
+  where,
+  addDoc,
+} from 'firebase/firestore';
 
 let env: RulesTestEnvironment;
 const R = 'restaurants/main';
@@ -23,15 +34,30 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    await setDoc(doc(db, `${R}/settings/general`), { restaurantName: 'Test', acceptingOrders: true });
-    await setDoc(doc(db, `${R}/menu_items/visible`), { name: 'A', visibility: 'visible', price: 100 });
-    await setDoc(doc(db, `${R}/menu_items/hidden`), { name: 'B', visibility: 'hidden', price: 100 });
+    await setDoc(doc(db, `${R}/settings/general`), {
+      restaurantName: 'Test',
+      acceptingOrders: true,
+    });
+    await setDoc(doc(db, `${R}/menu_items/visible`), {
+      name: 'A',
+      visibility: 'visible',
+      price: 100,
+    });
+    await setDoc(doc(db, `${R}/menu_items/hidden`), {
+      name: 'B',
+      visibility: 'hidden',
+      price: 100,
+    });
     await setDoc(doc(db, `${R}/menu_categories/c1`), { name: 'C', visibility: 'visible' });
     await setDoc(doc(db, `${R}/buildings/b1`), { name: 'LY5', active: true });
     await setDoc(doc(db, `${R}/buildings/b2`), { name: 'LY9', active: false });
     await setDoc(doc(db, `${R}/ordering_sessions/s1`), { name: 'Lunch', status: 'open' });
     await setDoc(doc(db, `${R}/ordering_sessions/s2`), { name: 'Old', status: 'cancelled' });
-    await setDoc(doc(db, `${R}/orders/o1`), { customerName: 'Ali', customerPhone: '+60123456789', secureAccessTokenHash: 'x' });
+    await setDoc(doc(db, `${R}/orders/o1`), {
+      customerName: 'Ali',
+      customerPhone: '+60123456789',
+      secureAccessTokenHash: 'x',
+    });
     await setDoc(doc(db, `${R}/audit_logs/a1`), { action: 'x' });
     await setDoc(doc(db, `${R}/inventory_logs/i1`), { itemId: 'visible' });
     await setDoc(doc(db, `${R}/delivery_batches/d1`), { status: 'pending' });
@@ -60,10 +86,19 @@ describe('public (student) access', () => {
     const db = guest();
     await assertSucceeds(getDoc(doc(db, `${R}/settings/general`)));
     await assertSucceeds(getDoc(doc(db, `${R}/menu_items/visible`)));
-    await assertSucceeds(getDocs(query(collection(db, `${R}/menu_items`), where('visibility', '==', 'visible'))));
-    await assertSucceeds(getDocs(query(collection(db, `${R}/buildings`), where('active', '==', true))));
     await assertSucceeds(
-      getDocs(query(collection(db, `${R}/ordering_sessions`), where('status', 'in', ['scheduled', 'open', 'closed']))),
+      getDocs(query(collection(db, `${R}/menu_items`), where('visibility', '==', 'visible'))),
+    );
+    await assertSucceeds(
+      getDocs(query(collection(db, `${R}/buildings`), where('active', '==', true))),
+    );
+    await assertSucceeds(
+      getDocs(
+        query(
+          collection(db, `${R}/ordering_sessions`),
+          where('status', 'in', ['scheduled', 'open', 'closed']),
+        ),
+      ),
     );
   });
   it('cannot read hidden items, inactive buildings or unfiltered lists', async () => {
@@ -93,7 +128,9 @@ describe('public (student) access', () => {
   });
   it('cannot write anything', async () => {
     const db = guest();
-    await assertFails(addDoc(collection(db, `${R}/orders`), { totalAmount: 1, paymentStatus: 'paid' }));
+    await assertFails(
+      addDoc(collection(db, `${R}/orders`), { totalAmount: 1, paymentStatus: 'paid' }),
+    );
     await assertFails(updateDoc(doc(db, `${R}/menu_items/visible`), { price: 1 }));
     await assertFails(setDoc(doc(db, `${R}/settings/general`), { acceptingOrders: false }));
     await assertFails(setDoc(doc(db, 'payment_records/p2'), { status: 'paid' }));
@@ -136,6 +173,8 @@ describe('administrator access', () => {
     await assertFails(getDoc(doc(admin('staff1', 'owner'), `${R}/audit_logs/a1`)));
     // Signed-in user with no admin record.
     await assertFails(getDoc(doc(admin('random', 'owner'), `${R}/orders/o1`)));
-    await assertFails(getDoc(doc(env.authenticatedContext('nobody').firestore(), `${R}/orders/o1`)));
+    await assertFails(
+      getDoc(doc(env.authenticatedContext('nobody').firestore(), `${R}/orders/o1`)),
+    );
   });
 });

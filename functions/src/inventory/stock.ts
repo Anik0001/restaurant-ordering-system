@@ -106,7 +106,12 @@ export function transitionReservation(
   kind: 'commit' | 'release' | 'commit_from_released',
   orderId: string,
 ): { ok: true } | { ok: false; reason: string } {
-  const planned: { ref: DocumentReference; line: ReservationLine; before: StockFields; next: StockFields }[] = [];
+  const planned: {
+    ref: DocumentReference;
+    line: ReservationLine;
+    before: StockFields;
+    next: StockFields;
+  }[] = [];
   for (const line of lines) {
     const entry = items.get(line.itemId);
     if (!entry) continue; // item deleted: nothing to adjust

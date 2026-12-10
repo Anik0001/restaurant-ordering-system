@@ -4,7 +4,10 @@ import { hmacSha256Hex } from '../shared/crypto';
 import { MOCK_SIGNING_KEY } from './gateways/mock';
 
 const escapeHtml = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  );
 
 /** Emulator-only hosted checkout page used for local development and E2E tests. */
 export async function renderMockCheckout(store: Firestore, billId: string): Promise<string | null> {
@@ -28,7 +31,8 @@ export async function completeMockPayment(
 ): Promise<string | null> {
   const ref = store.collection('mock_bills').doc(billId);
   const snap = await ref.get();
-  if (!snap.exists || snap.get('state') !== 'pending') return snap.exists ? String(snap.get('redirectUrl')) : null;
+  if (!snap.exists || snap.get('state') !== 'pending')
+    return snap.exists ? String(snap.get('redirectUrl')) : null;
   const state = action === 'pay' ? 'paid' : 'failed';
   await ref.update({ state });
   const body = new URLSearchParams({ bill: billId, state }).toString();

@@ -10,7 +10,11 @@ export const RID = 'main';
 export const BUCKET = `${PROJECT_ID}.appspot.com`;
 
 export function requireEmulators() {
-  for (const v of ['FIRESTORE_EMULATOR_HOST', 'FIREBASE_AUTH_EMULATOR_HOST', 'FIREBASE_STORAGE_EMULATOR_HOST']) {
+  for (const v of [
+    'FIRESTORE_EMULATOR_HOST',
+    'FIREBASE_AUTH_EMULATOR_HOST',
+    'FIREBASE_STORAGE_EMULATOR_HOST',
+  ]) {
     process.env[v] ??=
       v === 'FIRESTORE_EMULATOR_HOST'
         ? '127.0.0.1:8080'
@@ -58,46 +62,73 @@ export interface SeedResult {
 export async function seedRestaurant(db: Firestore, nowMs = Date.now()): Promise<SeedResult> {
   const root = db.collection('restaurants').doc(RID);
   const ts = FieldValue.serverTimestamp();
-  await root.collection('settings').doc('general').set({
-    restaurantName: 'Test Kitchen',
-    tagline: '',
-    currency: 'MYR',
-    timezone: 'Asia/Kuala_Lumpur',
-    acceptingOrders: true,
-    deliveryFee: 100,
-    paymentTimeoutMinutes: 15,
-    announcement: '',
-    contactInformation: { phone: '', email: '', whatsapp: '', address: '' },
-    createdAt: ts,
-    updatedAt: ts,
-  });
+  await root
+    .collection('settings')
+    .doc('general')
+    .set({
+      restaurantName: 'Test Kitchen',
+      tagline: '',
+      currency: 'MYR',
+      timezone: 'Asia/Kuala_Lumpur',
+      acceptingOrders: true,
+      deliveryFee: 100,
+      paymentTimeoutMinutes: 15,
+      announcement: '',
+      contactInformation: { phone: '', email: '', whatsapp: '', address: '' },
+      createdAt: ts,
+      updatedAt: ts,
+    });
   for (const [uid, role] of [
     ['admin-owner', 'owner'],
     ['admin-manager', 'manager'],
     ['admin-staff', 'staff'],
   ] as const) {
-    await root.collection('admin_users').doc(uid).set({
-      email: `${uid}@test.local`,
-      displayName: uid,
-      role,
-      active: true,
-      createdAt: ts,
-      updatedAt: ts,
-      createdBy: 'seed',
-    });
+    await root
+      .collection('admin_users')
+      .doc(uid)
+      .set({
+        email: `${uid}@test.local`,
+        displayName: uid,
+        role,
+        active: true,
+        createdAt: ts,
+        updatedAt: ts,
+        createdBy: 'seed',
+      });
   }
   await root.collection('buildings').doc('ly5').set({
-    name: 'LY5', code: 'LY5', active: true, displayOrder: 0, createdAt: ts, updatedAt: ts,
+    name: 'LY5',
+    code: 'LY5',
+    active: true,
+    displayOrder: 0,
+    createdAt: ts,
+    updatedAt: ts,
   });
   await root.collection('buildings').doc('ly6').set({
-    name: 'LY6', code: 'LY6', active: true, displayOrder: 1, createdAt: ts, updatedAt: ts,
+    name: 'LY6',
+    code: 'LY6',
+    active: true,
+    displayOrder: 1,
+    createdAt: ts,
+    updatedAt: ts,
   });
   await root.collection('buildings').doc('old').set({
-    name: 'Old Block', code: 'OLD', active: false, displayOrder: 2, createdAt: ts, updatedAt: ts,
+    name: 'Old Block',
+    code: 'OLD',
+    active: false,
+    displayOrder: 2,
+    createdAt: ts,
+    updatedAt: ts,
   });
   await root.collection('menu_categories').doc('rice').set({
-    name: 'Rice Meals', description: '', image: null, displayOrder: 0, visibility: 'visible',
-    active: true, createdAt: ts, updatedAt: ts,
+    name: 'Rice Meals',
+    description: '',
+    image: null,
+    displayOrder: 0,
+    visibility: 'visible',
+    active: true,
+    createdAt: ts,
+    updatedAt: ts,
   });
   const item = (over: Record<string, unknown>) => ({
     description: 'Tasty',
@@ -122,26 +153,42 @@ export async function seedRestaurant(db: Firestore, nowMs = Date.now()): Promise
   });
   const items = root.collection('menu_items');
   await items.doc('chicken-rice').set(item({ name: 'Chicken Rice', price: 1000 }));
-  await items.doc('fried-rice').set(item({ name: 'Fried Rice', price: 900, availableQuantity: 3, availabilityStatus: 'limited' }));
-  await items.doc('nasi-lemak').set(item({ name: 'Nasi Lemak', price: 800, availableQuantity: 0, availabilityStatus: 'out_of_stock' }));
-  await items.doc('teh').set(item({ name: 'Teh Tarik', price: 250, trackInventory: false, availableQuantity: 0 }));
+  await items
+    .doc('fried-rice')
+    .set(
+      item({ name: 'Fried Rice', price: 900, availableQuantity: 3, availabilityStatus: 'limited' }),
+    );
+  await items.doc('nasi-lemak').set(
+    item({
+      name: 'Nasi Lemak',
+      price: 800,
+      availableQuantity: 0,
+      availabilityStatus: 'out_of_stock',
+    }),
+  );
+  await items
+    .doc('teh')
+    .set(item({ name: 'Teh Tarik', price: 250, trackInventory: false, availableQuantity: 0 }));
   await items.doc('hidden').set(item({ name: 'Secret Dish', price: 500, visibility: 'hidden' }));
-  await root.collection('ordering_sessions').doc('lunch').set({
-    name: 'Lunch',
-    meal: 'lunch',
-    openingAt: Timestamp.fromMillis(nowMs - HOUR),
-    closingAt: Timestamp.fromMillis(nowMs + HOUR),
-    deliveryAt: Timestamp.fromMillis(nowMs + 2 * HOUR),
-    status: 'open',
-    manualOverride: null,
-    maximumOrders: 0,
-    currentOrderCount: 0,
-    itemLimits: {},
-    itemCounts: {},
-    notes: '',
-    createdAt: ts,
-    updatedAt: ts,
-  });
+  await root
+    .collection('ordering_sessions')
+    .doc('lunch')
+    .set({
+      name: 'Lunch',
+      meal: 'lunch',
+      openingAt: Timestamp.fromMillis(nowMs - HOUR),
+      closingAt: Timestamp.fromMillis(nowMs + HOUR),
+      deliveryAt: Timestamp.fromMillis(nowMs + 2 * HOUR),
+      status: 'open',
+      manualOverride: null,
+      maximumOrders: 0,
+      currentOrderCount: 0,
+      itemLimits: {},
+      itemCounts: {},
+      notes: '',
+      createdAt: ts,
+      updatedAt: ts,
+    });
   return {
     sessionId: 'lunch',
     buildingId: 'ly5',

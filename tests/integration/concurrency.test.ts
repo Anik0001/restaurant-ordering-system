@@ -26,7 +26,11 @@ afterAll(close);
 const attempt = (i: number, itemId: string, quantity = 1) =>
   createCheckout(deps, {
     sessionId: 'lunch',
-    customer: { name: `Student ${i}`, phone: `01${String(20000000 + i).padStart(8, '0')}`, buildingId: 'ly5' },
+    customer: {
+      name: `Student ${i}`,
+      phone: `01${String(20000000 + i).padStart(8, '0')}`,
+      buildingId: 'ly5',
+    },
     items: [{ itemId, quantity }],
     idempotencyKey: randomUUID().replace(/-/g, ''),
   });
@@ -34,7 +38,9 @@ const attempt = (i: number, itemId: string, quantity = 1) =>
 describe('concurrent checkouts', () => {
   it('never oversells the final portion', async () => {
     await itemRef(db, 'chicken-rice').update({ availableQuantity: 1 });
-    const results = await Promise.allSettled(Array.from({ length: 15 }, (_, i) => attempt(i, 'chicken-rice')));
+    const results = await Promise.allSettled(
+      Array.from({ length: 15 }, (_, i) => attempt(i, 'chicken-rice')),
+    );
     const ok = results.filter((r) => r.status === 'fulfilled');
     expect(ok).toHaveLength(1);
     const item = (await itemRef(db, 'chicken-rice').get()).data()!;
@@ -45,7 +51,9 @@ describe('concurrent checkouts', () => {
 
   it('sells exactly the available stock under a burst of 30 attempts', async () => {
     await itemRef(db, 'chicken-rice').update({ availableQuantity: 5 });
-    const results = await Promise.allSettled(Array.from({ length: 30 }, (_, i) => attempt(i, 'chicken-rice')));
+    const results = await Promise.allSettled(
+      Array.from({ length: 30 }, (_, i) => attempt(i, 'chicken-rice')),
+    );
     const ok = results.filter((r) => r.status === 'fulfilled');
     expect(ok.length).toBeLessThanOrEqual(5);
     expect(ok.length).toBeGreaterThan(0);

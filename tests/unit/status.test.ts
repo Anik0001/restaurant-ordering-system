@@ -48,7 +48,12 @@ describe('delivery batch transitions', () => {
 });
 
 describe('availability status', () => {
-  const base = { available: true, trackInventory: true, availableQuantity: 20, lowStockThreshold: 5 };
+  const base = {
+    available: true,
+    trackInventory: true,
+    availableQuantity: 20,
+    lowStockThreshold: 5,
+  };
   it('derives each state', () => {
     expect(deriveAvailabilityStatus(base)).toBe('available');
     expect(deriveAvailabilityStatus({ ...base, availableQuantity: 3 })).toBe('limited');
@@ -76,13 +81,18 @@ describe('session acceptance (server time)', () => {
   });
   it('honours manual overrides', () => {
     expect(evaluateSessionAcceptance({ ...s, manualOverride: 'open' }, 5000).accepting).toBe(true);
-    expect(evaluateSessionAcceptance({ ...s, manualOverride: 'closed' }, 1500).accepting).toBe(false);
+    expect(evaluateSessionAcceptance({ ...s, manualOverride: 'closed' }, 1500).accepting).toBe(
+      false,
+    );
   });
   it('enforces capacity and terminal states', () => {
     expect(
       evaluateSessionAcceptance({ ...s, maximumOrders: 2, currentOrderCount: 2 }, 1500),
     ).toEqual({ accepting: false, reason: 'full' });
-    expect(evaluateSessionAcceptance({ ...s, status: 'cancelled', manualOverride: 'open' }, 1500).accepting).toBe(false);
+    expect(
+      evaluateSessionAcceptance({ ...s, status: 'cancelled', manualOverride: 'open' }, 1500)
+        .accepting,
+    ).toBe(false);
   });
   it('computes display status', () => {
     expect(computeScheduledSessionStatus(s, 500)).toBe('scheduled');

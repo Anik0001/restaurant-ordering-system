@@ -110,7 +110,10 @@ export async function deleteStoredImage(bucket: Bucket, image: StoredImage | nul
   if (!image) return;
   await Promise.all(
     [image.path, image.thumbnailPath].map((p) =>
-      bucket.file(p).delete({ ignoreNotFound: true }).catch(() => undefined),
+      bucket
+        .file(p)
+        .delete({ ignoreNotFound: true })
+        .catch(() => undefined),
     ),
   );
 }

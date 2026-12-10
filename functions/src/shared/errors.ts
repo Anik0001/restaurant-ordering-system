@@ -13,8 +13,11 @@ export class AppError extends Error {
   }
 }
 
-export const fail = (code: FunctionsErrorCode, message: string, details?: Record<string, unknown>) =>
-  new AppError(code, message, details);
+export const fail = (
+  code: FunctionsErrorCode,
+  message: string,
+  details?: Record<string, unknown>,
+) => new AppError(code, message, details);
 
 /**
  * Converts any thrown value into an HttpsError. Internal errors are logged with a
@@ -28,6 +31,9 @@ export function toHttpsError(err: unknown, requestId: string): HttpsError {
       issues: err.issues.slice(0, 10).map((i) => ({ path: i.path.join('.'), message: i.message })),
     });
   }
-  logger.error('Unhandled error', { requestId, err: err instanceof Error ? err.stack : String(err) });
+  logger.error('Unhandled error', {
+    requestId,
+    err: err instanceof Error ? err.stack : String(err),
+  });
   return new HttpsError('internal', `Something went wrong. Reference: ${requestId}`);
 }

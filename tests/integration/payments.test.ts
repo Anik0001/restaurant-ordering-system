@@ -111,7 +111,12 @@ describe('payment notifications', () => {
   it('flags an amount mismatch and does not confirm', async () => {
     const o = await placeOrder();
     gateway.bills.get(o.billId)!.state = 'paid';
-    const outcome = await applyGatewayStatus(db, RID, 'mock', gateway.status(o.billId, { amount: 1 }));
+    const outcome = await applyGatewayStatus(
+      db,
+      RID,
+      'mock',
+      gateway.status(o.billId, { amount: 1 }),
+    );
     expect(outcome).toBe('flagged');
     expect((await orderRef(db, o.orderId).get()).get('paymentStatus')).toBe('pending');
     const pay = await db.collection('payment_records').doc(`mock_${o.billId}`).get();
@@ -177,7 +182,9 @@ describe('payment expiry', () => {
     const o = await placeOrder();
     await expireStaleOrders(db, RID, gateway, Date.now() + 60 * 60_000);
     gateway.bills.get(o.billId)!.state = 'paid';
-    expect(await applyGatewayStatus(db, RID, 'mock', gateway.status(o.billId))).toBe('late_confirmed');
+    expect(await applyGatewayStatus(db, RID, 'mock', gateway.status(o.billId))).toBe(
+      'late_confirmed',
+    );
     const item = (await itemRef(db, 'chicken-rice').get()).data()!;
     expect(item).toMatchObject({ availableQuantity: 18, reservedQuantity: 0, soldQuantity: 2 });
     expect((await orderRef(db, o.orderId).get()).get('orderStatus')).toBe('confirmed');
@@ -192,7 +199,11 @@ describe('payment expiry', () => {
       'late_refund_required',
     );
     const order = (await orderRef(db, o.orderId).get()).data()!;
-    expect(order).toMatchObject({ paymentStatus: 'paid', orderStatus: 'cancelled', requiresRefund: true });
+    expect(order).toMatchObject({
+      paymentStatus: 'paid',
+      orderStatus: 'cancelled',
+      requiresRefund: true,
+    });
     expect((await itemRef(db, 'fried-rice').get()).get('availableQuantity')).toBe(1);
   });
 });
@@ -214,7 +225,12 @@ describe('refunds', () => {
     const pay = await db.collection('payment_records').doc(`mock_${o.billId}`).get();
     expect(pay.get('status')).toBe('refunded');
     await expect(
-      recordRefund(db, adminCtx('owner'), { orderId: o.orderId, reference: 'X-2', reason: 'again', restock: false }),
+      recordRefund(db, adminCtx('owner'), {
+        orderId: o.orderId,
+        reference: 'X-2',
+        reason: 'again',
+        restock: false,
+      }),
     ).rejects.toThrow(/Only paid/);
   });
 });

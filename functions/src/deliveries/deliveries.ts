@@ -147,7 +147,12 @@ export async function updateDeliveryStatus(
     for (const s of orderSnaps) {
       if (!s.exists) continue;
       const o = s.data() as Order;
-      if (o.paymentStatus !== 'paid' || o.orderStatus === 'cancelled' || o.orderStatus === orderStatus) continue;
+      if (
+        o.paymentStatus !== 'paid' ||
+        o.orderStatus === 'cancelled' ||
+        o.orderStatus === orderStatus
+      )
+        continue;
       tx.update(s.ref, {
         orderStatus,
         statusHistory: FieldValue.arrayUnion({ status: orderStatus, at: now, by: ctx.uid }),

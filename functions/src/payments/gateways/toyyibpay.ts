@@ -78,14 +78,19 @@ export class ToyyibPayGateway implements PaymentGateway {
     const anyPending = txs.some((t) => ['2', '4'].includes(String(t['billpaymentStatus'])));
     const tx = paidTx ?? txs[0];
     const amount = tx ? parseRinggitToSen(String(tx['billpaymentAmount'] ?? '')) : null;
-    const paidAt = tx && typeof tx['billPaymentDate'] === 'string' ? Date.parse(tx['billPaymentDate']) : NaN;
+    const paidAt =
+      tx && typeof tx['billPaymentDate'] === 'string' ? Date.parse(tx['billPaymentDate']) : NaN;
     return {
       billId,
       state: paidTx ? 'paid' : anyPending || txs.length === 0 ? 'pending' : 'failed',
       amount: amount ?? -1,
       currency: 'MYR',
-      orderReference: tx && typeof tx['billExternalReferenceNo'] === 'string' ? tx['billExternalReferenceNo'] : null,
-      transactionId: tx && typeof tx['billpaymentInvoiceNo'] === 'string' ? tx['billpaymentInvoiceNo'] : null,
+      orderReference:
+        tx && typeof tx['billExternalReferenceNo'] === 'string'
+          ? tx['billExternalReferenceNo']
+          : null,
+      transactionId:
+        tx && typeof tx['billpaymentInvoiceNo'] === 'string' ? tx['billpaymentInvoiceNo'] : null,
       paidAtMs: Number.isFinite(paidAt) ? paidAt : null,
     };
   }

@@ -65,7 +65,11 @@ describe('createCheckout', () => {
     expect(order['orderStatus']).toBe('awaiting_payment');
     expect(order['subtotal']).toBe(2000);
     expect(order['deliveryFee']).toBe(100);
-    expect(order['items'][0]).toMatchObject({ name: 'Chicken Rice', unitPrice: 1000, lineTotal: 2000 });
+    expect(order['items'][0]).toMatchObject({
+      name: 'Chicken Rice',
+      unitPrice: 1000,
+      lineTotal: 2000,
+    });
     expect(order['customerPhone']).toBe('+60123456789');
     expect(order['buildingNameSnapshot']).toBe('LY5');
     // Only the hash of the token is stored.
@@ -122,7 +126,10 @@ describe('createCheckout', () => {
   });
 
   it('allows untracked items without stock', async () => {
-    const res = await createCheckout(deps, input({ items: [{ itemId: seed.items.teh, quantity: 3 }] }));
+    const res = await createCheckout(
+      deps,
+      input({ items: [{ itemId: seed.items.teh, quantity: 3 }] }),
+    );
     expect(res.totalAmount).toBe(3 * 250 + 100);
   });
 
@@ -143,7 +150,10 @@ describe('createCheckout', () => {
     await sessionRef(db, seed.sessionId).update({ maximumOrders: 1 });
     await createCheckout(deps, input());
     await expectAppError(createCheckout(deps, input()), 'failed-precondition', /maximum/);
-    await sessionRef(db, seed.sessionId).update({ maximumOrders: 0, itemLimits: { [seed.items.chickenRice]: 3 } });
+    await sessionRef(db, seed.sessionId).update({
+      maximumOrders: 0,
+      itemLimits: { [seed.items.chickenRice]: 3 },
+    });
     await expectAppError(createCheckout(deps, input()), 'failed-precondition', /Only 1/);
   });
 
@@ -152,7 +162,10 @@ describe('createCheckout', () => {
       createCheckout(deps, input({ customer: { name: 'Ali', phone: '12345', buildingId: 'ly5' } })),
     ).rejects.toThrow();
     await expectAppError(
-      createCheckout(deps, input({ customer: { name: 'Ali', phone: '0123456789', buildingId: 'old' } })),
+      createCheckout(
+        deps,
+        input({ customer: { name: 'Ali', phone: '0123456789', buildingId: 'old' } }),
+      ),
       'invalid-argument',
     );
   });
@@ -167,7 +180,10 @@ describe('createCheckout', () => {
     const item = (await itemRef(db, seed.items.chickenRice).get()).data()!;
     expect(item['reservedQuantity']).toBe(2);
     await expectAppError(
-      createCheckout(deps, { ...payload, items: [{ itemId: seed.items.chickenRice, quantity: 1 }] }),
+      createCheckout(deps, {
+        ...payload,
+        items: [{ itemId: seed.items.chickenRice, quantity: 1 }],
+      }),
       'invalid-argument',
     );
   });
@@ -198,7 +214,10 @@ describe('guest order lookup', () => {
     expect(view).not.toHaveProperty('customerPhone');
     expect(view.paymentUrl).toBe(res.paymentUrl);
 
-    const other = await createCheckout(deps, input({ customer: { name: 'Bob', phone: '0198765432', buildingId: 'ly6' } }));
+    const other = await createCheckout(
+      deps,
+      input({ customer: { name: 'Bob', phone: '0198765432', buildingId: 'ly6' } }),
+    );
     const otherView = await getOrderByToken(db, RID, { token: other.accessToken });
     expect(otherView.customerName).toBe('Bob');
     expect(otherView.orderId).not.toBe(view.orderId);

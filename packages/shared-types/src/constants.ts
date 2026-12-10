@@ -38,7 +38,12 @@ export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number];
 export const ADMIN_ROLES = ['owner', 'manager', 'staff'] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
 
-export const AVAILABILITY_STATUSES = ['available', 'limited', 'out_of_stock', 'unavailable'] as const;
+export const AVAILABILITY_STATUSES = [
+  'available',
+  'limited',
+  'out_of_stock',
+  'unavailable',
+] as const;
 export type AvailabilityStatus = (typeof AVAILABILITY_STATUSES)[number];
 
 /** visible: shown to customers; hidden: temporarily hidden; archived: discontinued. */

@@ -164,7 +164,12 @@ export interface Order {
   /** Set when a payment arrives after the reservation expired and stock is gone. */
   requiresRefund: boolean;
   cancellationReason: string;
-  refund: { reference: string; reason: string; refundedAt: TimestampLike; refundedBy: string } | null;
+  refund: {
+    reference: string;
+    reason: string;
+    refundedAt: TimestampLike;
+    refundedBy: string;
+  } | null;
   statusHistory: { status: OrderStatus; at: TimestampLike; by: string }[];
   deliveredAt: TimestampLike | null;
   deliveredBy: string | null;

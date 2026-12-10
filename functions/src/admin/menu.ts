@@ -11,7 +11,11 @@ import { writeInventoryLog } from '../inventory/stock';
 
 const MAX_ADDITIONAL_IMAGES = 4;
 
-async function assertCategoryUsable(r: Refs, categoryId: string, tx?: FirebaseFirestore.Transaction) {
+async function assertCategoryUsable(
+  r: Refs,
+  categoryId: string,
+  tx?: FirebaseFirestore.Transaction,
+) {
   const ref = r.categories.doc(categoryId);
   const snap = tx ? await tx.get(ref) : await ref.get();
   if (!snap.exists || snap.get('visibility') === 'archived') {
@@ -21,7 +25,7 @@ async function assertCategoryUsable(r: Refs, categoryId: string, tx?: FirebaseFi
 
 async function nextDisplayOrder(col: FirebaseFirestore.CollectionReference) {
   const last = await col.orderBy('displayOrder', 'desc').limit(1).get();
-  return (last.docs[0]?.get('displayOrder') as number | undefined ?? -1) + 1;
+  return ((last.docs[0]?.get('displayOrder') as number | undefined) ?? -1) + 1;
 }
 
 export async function createMenuItem(
@@ -150,7 +154,11 @@ export async function setMenuItemVisibility(
     if (target === 'hidden' && previous !== 'archived') {
       throw fail('failed-precondition', 'Item is not archived.');
     }
-    tx.update(ref, { visibility: target, updatedAt: FieldValue.serverTimestamp(), updatedBy: ctx.uid });
+    tx.update(ref, {
+      visibility: target,
+      updatedAt: FieldValue.serverTimestamp(),
+      updatedBy: ctx.uid,
+    });
     writeAudit(tx, r, ctx, {
       action: target === 'archived' ? 'menu.item_archived' : 'menu.item_restored',
       targetCollection: 'menu_items',
@@ -226,7 +234,12 @@ export async function setMenuItemImage(
         });
       }
       writeAudit(tx, r, ctx, {
-        action: input.slot === 'main' ? (item.image ? 'menu.image_replaced' : 'menu.image_added') : 'menu.additional_image_added',
+        action:
+          input.slot === 'main'
+            ? item.image
+              ? 'menu.image_replaced'
+              : 'menu.image_added'
+            : 'menu.additional_image_added',
         targetCollection: 'menu_items',
         targetDocumentId: ref.id,
         previousValues: input.slot === 'main' ? { image: item.image?.path ?? null } : null,

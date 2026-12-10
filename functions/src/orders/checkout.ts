@@ -11,7 +11,12 @@ import { createCheckoutSchema, multiplySen, sumSen } from '@ro/validation';
 import { refs } from '../shared/firebase';
 import { randomToken, sha256Hex } from '../shared/crypto';
 import { fail } from '../shared/errors';
-import { applyStockDelta, readStock, stockUpdatePayload, writeInventoryLog } from '../inventory/stock';
+import {
+  applyStockDelta,
+  readStock,
+  stockUpdatePayload,
+  writeInventoryLog,
+} from '../inventory/stock';
 import type { PaymentGateway } from '../payments/gateways/types';
 import { paymentRecordId, releaseUnpaidOrder } from './lifecycle';
 
@@ -52,7 +57,11 @@ export async function createCheckout(
   const requestId = sha256Hex(`checkout|${input.idempotencyKey}`);
   const requestRef = r.checkoutRequests.doc(requestId);
   const fingerprint = sha256Hex(
-    JSON.stringify([input.sessionId, input.customer, [...input.items].sort((a, b) => a.itemId.localeCompare(b.itemId))]),
+    JSON.stringify([
+      input.sessionId,
+      input.customer,
+      [...input.items].sort((a, b) => a.itemId.localeCompare(b.itemId)),
+    ]),
   );
   const accessToken = randomToken();
   const orderRef = r.orders.doc();
@@ -72,7 +81,10 @@ export async function createCheckout(
     if (existing.exists) {
       const d = existing.data()!;
       if (d['fingerprint'] !== fingerprint) {
-        throw fail('invalid-argument', 'This checkout was already submitted with different details.');
+        throw fail(
+          'invalid-argument',
+          'This checkout was already submitted with different details.',
+        );
       }
       if (d['state'] === 'ready' && typeof d['accessToken'] === 'string') {
         return {
@@ -125,9 +137,13 @@ export async function createCheckout(
       nowMs,
     );
     if (!acceptance.accepting) {
-      throw fail('failed-precondition', SESSION_REASONS[acceptance.reason] ?? 'Ordering is closed.', {
-        reason: acceptance.reason,
-      });
+      throw fail(
+        'failed-precondition',
+        SESSION_REASONS[acceptance.reason] ?? 'Ordering is closed.',
+        {
+          reason: acceptance.reason,
+        },
+      );
     }
     if (!buildingSnap.exists || buildingSnap.get('active') !== true) {
       throw fail('invalid-argument', 'Please choose a valid delivery building.');
@@ -146,11 +162,16 @@ export async function createCheckout(
     const itemCounts = (session['itemCounts'] ?? {}) as Record<string, number>;
     const snapshots: OrderItemSnapshot[] = [];
     const reservation: OrderReservation = { state: 'reserved', items: [] };
-    const stockWrites: { ref: FirebaseFirestore.DocumentReference; payload: object; log?: Parameters<typeof writeInventoryLog>[2] }[] = [];
+    const stockWrites: {
+      ref: FirebaseFirestore.DocumentReference;
+      payload: object;
+      log?: Parameters<typeof writeInventoryLog>[2];
+    }[] = [];
 
     input.items.forEach((line, idx) => {
       const snap = itemSnaps[idx];
-      if (!snap?.exists) throw fail('failed-precondition', 'An item in your cart is no longer on the menu.');
+      if (!snap?.exists)
+        throw fail('failed-precondition', 'An item in your cart is no longer on the menu.');
       const item = snap.data()!;
       const name = String(item['name']);
       const category = categories.get(String(item['categoryId']));
@@ -246,7 +267,8 @@ export async function createCheckout(
       currentOrderCount: FieldValue.increment(1),
       updatedAt: FieldValue.serverTimestamp(),
     };
-    for (const l of input.items) sessionUpdate[`itemCounts.${l.itemId}`] = FieldValue.increment(l.quantity);
+    for (const l of input.items)
+      sessionUpdate[`itemCounts.${l.itemId}`] = FieldValue.increment(l.quantity);
     tx.update(sessionRef, sessionUpdate);
     tx.set(counterRef, { next: orderNumber + 1 }, { merge: true });
 

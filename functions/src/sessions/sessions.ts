@@ -25,7 +25,12 @@ function toFirestore(fields: SessionFields) {
   };
 }
 
-function timing(status: SessionStatus, manualOverride: ManualOverride, f: SessionFields, count: number) {
+function timing(
+  status: SessionStatus,
+  manualOverride: ManualOverride,
+  f: SessionFields,
+  count: number,
+) {
   return {
     status,
     manualOverride,
@@ -36,7 +41,12 @@ function timing(status: SessionStatus, manualOverride: ManualOverride, f: Sessio
   };
 }
 
-export async function createSession(store: Firestore, ctx: AdminContext, input: SessionFields, nowMs = Date.now()) {
+export async function createSession(
+  store: Firestore,
+  ctx: AdminContext,
+  input: SessionFields,
+  nowMs = Date.now(),
+) {
   const r = refs(store, ctx.restaurantId);
   const ref = r.sessions.doc();
   const batch = store.batch();
@@ -78,7 +88,11 @@ export async function updateSession(
       timing(s['status'], s['manualOverride'] ?? null, input.fields, s['currentOrderCount'] ?? 0),
       nowMs,
     );
-    tx.update(ref, { ...toFirestore(input.fields), status, updatedAt: FieldValue.serverTimestamp() });
+    tx.update(ref, {
+      ...toFirestore(input.fields),
+      status,
+      updatedAt: FieldValue.serverTimestamp(),
+    });
     writeAudit(tx, r, ctx, {
       action: 'session.updated',
       targetCollection: 'ordering_sessions',
@@ -164,7 +178,11 @@ export async function setSessionState(
 }
 
 /** Scheduler: keeps the displayed status in step with the schedule (server time). */
-export async function syncSessionStatuses(store: Firestore, restaurantId: string, nowMs = Date.now()) {
+export async function syncSessionStatuses(
+  store: Firestore,
+  restaurantId: string,
+  nowMs = Date.now(),
+) {
   const r = refs(store, restaurantId);
   const snap = await r.sessions.where('status', 'in', ['scheduled', 'open', 'closed']).get();
   const batch = store.batch();
