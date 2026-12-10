@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// Default deny. Clients never write: every mutation goes through Cloud Functions,
+// which authenticate, authorise, validate and audit-log (the Admin SDK bypasses these
+// rules, so the functions enforce authorisation themselves).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function adminPath(rid) {
+      return /databases/$(database)/documents/restaurants/$(rid)/admin_users/$(request.auth.uid);
+    }
+
+    // Active administrator of this restaurant: claims AND the admin_users record must agree.
+    function isAdmin(rid) {
+      return signedIn()
+        && request.auth.token.restaurantId == rid
+        && request.auth.token.role in ['owner', 'manager', 'staff']
+        && exists(adminPath(rid))
+        && get(adminPath(rid)).data.active == true
+        && get(adminPath(rid)).data.role == request.auth.token.role;
+    }
+
+    function hasRole(rid, roles) {
+      return isAdmin(rid) && request.auth.token.role in roles;
+    }
+
+    match /restaurants/{rid} {
+      // Public, non-sensitive storefront data.
+      match /settings/general {
+        allow get: if true;
+      }
+      match /menu_categories/{categoryId} {
+        allow read: if resource.data.visibility == 'visible' || isAdmin(rid);
+      }
+      match /menu_items/{itemId} {
+        allow read: if resource.data.visibility == 'visible' || isAdmin(rid);
+      }
+      match /buildings/{buildingId} {
+        allow read: if resource.data.active == true || isAdmin(rid);
+      }
+      match /ordering_sessions/{sessionId} {
+        allow read: if resource.data.status in ['scheduled', 'open', 'closed'] || isAdmin(rid);
+      }
+
+      // Administrator-only operational data. Customers read their order via getOrder().
+      match /orders/{orderId} {
+        allow read: if isAdmin(rid);
+      }
+      match /delivery_batches/{batchId} {
+        allow read: if isAdmin(rid);
+      }
+      match /inventory_logs/{logId} {
+        allow read: if isAdmin(rid);
+      }
+      match /sales_summaries/{summaryId} {
+        allow read: if hasRole(rid, ['owner', 'manager']);
+      }
+      match /audit_logs/{logId} {
+        allow read: if hasRole(rid, ['owner', 'manager']);
+      }
+      match /admin_users/{uid} {
+        allow get: if signedIn() && request.auth.uid == uid && request.auth.token.restaurantId == rid;
+        allow read: if hasRole(rid, ['owner']);
+      }
+      // counters, checkout_requests: no client access.
+    }
+
+    match /payment_records/{paymentId} {
+      allow read: if signedIn() && hasRole(resource.data.restaurantId, ['owner', 'manager']);
+    }
+    // webhook_events, rate_limits, mock_bills: no client access.
+  }
+}
