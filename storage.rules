@@ -1,0 +1,40 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isMenuManager(rid) {
+      return request.auth != null
+        && request.auth.token.restaurantId == rid
+        && request.auth.token.role in ['owner', 'manager']
+        && firestore.get(/databases/(default)/documents/restaurants/$(rid)/admin_users/$(request.auth.uid)).data.active == true;
+    }
+
+    // Processed, public menu photographs. Written only by Cloud Functions.
+    match /restaurants/{rid}/menu/{itemId}/{file} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+    match /restaurants/{rid}/categories/{categoryId}/{file} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Upload staging: an administrator may create (not read, overwrite or list) files in
+    // their own folder. A Cloud Function validates the bytes and publishes a re-encoded copy.
+    match /restaurants/{rid}/staging/{uid}/{file} {
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && isMenuManager(rid)
+        && file.matches('^[A-Za-z0-9_-]+[.](webp|jpg|jpeg|png)$')
+        && request.resource.size > 0
+        && request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow read, update, delete: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

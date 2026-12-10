@@ -1,0 +1,28 @@
+{
+  "name": "@ro/functions",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.6.0",
+    "firebase-functions": "^7.4.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@ro/shared-types": "workspace:*",
+    "@ro/validation": "workspace:*",
+    "@types/node": "^22.19.0",
+    "esbuild": "^0.28.2",
+    "typescript": "5.9.3",
+    "zod": "^4.6.7"
+  }
+}
